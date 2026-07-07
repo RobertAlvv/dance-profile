@@ -1,0 +1,429 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMemo, useState, type ReactNode } from "react";
+import {
+  Bell,
+  ChevronDown,
+  ChevronRight,
+  Check,
+  LogOut,
+  Pencil,
+  Settings,
+  CreditCard,
+  ArrowRight,
+  Home,
+  Route as RouteIcon,
+  CalendarHeart,
+  User,
+} from "lucide-react";
+
+// ---- Mock data (inline for self-containment) ----
+const user = {
+  fullName: "Elena Marchetti",
+  initials: "EM",
+  discipline: "Salsa Cubana · Bachata",
+  level: "Intermedio",
+  joinedYear: 2023,
+};
+
+const enrollment = { status: "activo" as "activo" | "suspendido" | "vencido" };
+
+const piMock = {
+  fullName: "Elena Marchetti",
+  email: "elena.marchetti@correo.com",
+  phone: "+34 612 884 770",
+  birthdate: "1995-04-12",
+};
+
+const ecMock = { name: "Marco Marchetti", relation: "Hermano", phone: "+34 600 112 233" };
+
+const classes = [
+  { discipline: "Salsa Cubana" },
+  { discipline: "Salsa On1" },
+  { discipline: "Bachata" },
+  { discipline: "Merengue" },
+];
+
+const membership = {
+  plan: "Intermedio",
+  nextPayment: "15 Agosto 2026",
+  amount: "€45",
+  hasPendingPayment: false,
+};
+
+export const Route = createFileRoute("/perfil")({
+  head: () => ({
+    meta: [
+      { title: "Perfil — CERES Arts Company" },
+      { name: "description", content: "Tu perfil de CERES, membresía y trayectoria." },
+    ],
+  }),
+  component: ProfileScreen,
+});
+
+function ProfileScreen() {
+  const [personal, setPersonal] = useState(piMock);
+  const [emergency, setEmergency] = useState(ecMock);
+  const [editPersonal, setEditPersonal] = useState(false);
+  const [editEmergency, setEditEmergency] = useState(false);
+  const [emergencyOpen, setEmergencyOpen] = useState(false);
+
+  const disciplines = useMemo(
+    () => Array.from(new Set(classes.map((c) => c.discipline))),
+    [],
+  );
+
+  const statusLabel =
+    enrollment.status === "activo"
+      ? "Activo"
+      : enrollment.status === "suspendido"
+        ? "Suspendido"
+        : "Vencido";
+
+  return (
+    <div className="min-h-screen bg-ivory pb-28 font-sans text-charcoal">
+      <div className="mx-auto max-w-md px-5 pt-10">
+        {/* ===== Header: identidad ===== */}
+        <header className="flex flex-col items-center text-center">
+          <div className="relative">
+            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[oklch(0.9_0.02_85)] font-serif text-2xl italic text-olive">
+              {user.initials}
+            </div>
+            <span className="absolute bottom-1 right-1 h-3 w-3 rounded-full bg-olive ring-2 ring-ivory" />
+          </div>
+          <h1 className="mt-4 font-serif text-3xl italic leading-tight text-charcoal">
+            {user.fullName}
+          </h1>
+          <p className="mt-1 text-sm text-charcoal/60">{user.discipline}</p>
+          <p className="mt-3 text-xs tracking-wide text-charcoal/45">
+            Nivel {user.level} · Miembro desde {user.joinedYear}
+          </p>
+        </header>
+
+        {/* ===== MEMBRESÍA: card unificada premium ===== */}
+        <section className="mt-10">
+          <SectionHeader>Membresía</SectionHeader>
+          <PremiumCard className="mt-3 overflow-hidden">
+            <div className="flex items-start justify-between p-5">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-gold">
+                  Plan
+                </p>
+                <p className="mt-1 font-serif text-2xl italic text-charcoal">
+                  {membership.plan}
+                </p>
+              </div>
+              <StatusPill>● {statusLabel}</StatusPill>
+            </div>
+
+            <div className="border-t border-olive/10 px-5 py-4">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-charcoal/50">
+                Próximo pago
+              </p>
+              <p className="mt-1 text-[15px] text-charcoal">
+                {membership.nextPayment}
+                <span className="text-charcoal/50"> · {membership.amount}</span>
+              </p>
+            </div>
+
+            <div className="px-5 pb-5">
+              <Link
+                to="/perfil"
+                className="group flex w-full items-center justify-center gap-2 rounded-2xl bg-gold px-4 py-3.5 text-sm font-semibold tracking-wide text-white shadow-[0_8px_24px_-12px_oklch(0.68_0.11_82/0.6)] transition hover:brightness-105 active:scale-[0.99]"
+              >
+                <CreditCard className="h-4 w-4" />
+                {membership.hasPendingPayment ? "Pagar ahora" : "Gestionar pago"}
+                <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+              </Link>
+
+              <Link
+                to="/perfil"
+                className="mt-3 flex items-center justify-between rounded-xl px-1 py-2 text-[13px] text-charcoal/70 transition hover:text-olive"
+              >
+                <span>Historial de pagos</span>
+                <ChevronRight className="h-4 w-4 opacity-60" />
+              </Link>
+            </div>
+          </PremiumCard>
+        </section>
+
+        {/* ===== Información personal ===== */}
+        <section className="mt-8">
+          <div className="flex items-end justify-between">
+            <SectionHeader>Información personal</SectionHeader>
+            <button
+              onClick={() => setEditPersonal((v) => !v)}
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] transition ${
+                editPersonal ? "bg-olive/10 text-olive" : "text-olive hover:bg-olive/5"
+              }`}
+            >
+              {editPersonal ? <Check className="h-3 w-3" /> : <Pencil className="h-3 w-3" />}
+              {editPersonal ? "Guardar" : "Editar"}
+            </button>
+          </div>
+          <PremiumCard className="mt-3 space-y-4 p-5">
+            <Field
+              label="Nombre completo"
+              value={personal.fullName}
+              editing={editPersonal}
+              onChange={(v) => setPersonal({ ...personal, fullName: v })}
+            />
+            <Field
+              label="Email"
+              value={personal.email}
+              editing={editPersonal}
+              onChange={(v) => setPersonal({ ...personal, email: v })}
+            />
+            <div className="grid grid-cols-2 gap-4">
+              <Field
+                label="Teléfono"
+                value={personal.phone}
+                editing={editPersonal}
+                onChange={(v) => setPersonal({ ...personal, phone: v })}
+              />
+              <Field
+                label="Nacimiento"
+                value={personal.birthdate}
+                editing={editPersonal}
+                onChange={(v) => setPersonal({ ...personal, birthdate: v })}
+              />
+            </div>
+          </PremiumCard>
+        </section>
+
+        {/* ===== Contacto de emergencia ===== */}
+        <section className="mt-6">
+          <PremiumCard>
+            <button
+              onClick={() => setEmergencyOpen((v) => !v)}
+              className="flex w-full items-center justify-between px-5 py-4 text-left"
+            >
+              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
+                Contacto de emergencia
+              </span>
+              <span className="flex items-center gap-2 text-sm text-charcoal/70">
+                {emergency.name ? "Registrado" : "No configurado"}
+                <ChevronDown
+                  className={`h-4 w-4 transition ${emergencyOpen ? "rotate-180" : ""}`}
+                />
+              </span>
+            </button>
+            {emergencyOpen && (
+              <div className="border-t border-olive/10 p-5">
+                <div className="mb-4 flex justify-end">
+                  <button
+                    onClick={() => setEditEmergency((v) => !v)}
+                    className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] transition ${
+                      editEmergency ? "bg-olive/10 text-olive" : "text-olive hover:bg-olive/5"
+                    }`}
+                  >
+                    {editEmergency ? <Check className="h-3 w-3" /> : <Pencil className="h-3 w-3" />}
+                    {editEmergency ? "Guardar" : "Editar"}
+                  </button>
+                </div>
+                <div className="space-y-4">
+                  <Field
+                    label="Nombre"
+                    value={emergency.name}
+                    editing={editEmergency}
+                    onChange={(v) => setEmergency({ ...emergency, name: v })}
+                  />
+                  <div className="grid grid-cols-2 gap-4">
+                    <Field
+                      label="Relación"
+                      value={emergency.relation}
+                      editing={editEmergency}
+                      onChange={(v) => setEmergency({ ...emergency, relation: v })}
+                    />
+                    <Field
+                      label="Teléfono"
+                      value={emergency.phone}
+                      editing={editEmergency}
+                      onChange={(v) => setEmergency({ ...emergency, phone: v })}
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+          </PremiumCard>
+        </section>
+
+        {/* ===== Identidad en pista ===== */}
+        <section className="mt-8">
+          <SectionHeader>Tu identidad en pista</SectionHeader>
+          <PremiumCard className="mt-3 p-5">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
+                Tu repertorio
+              </span>
+              <span className="rounded-full bg-gold px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white">
+                {user.level}
+              </span>
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {disciplines.map((d, i) => (
+                <MiniTag key={d} active={i === 0}>
+                  {d}
+                </MiniTag>
+              ))}
+            </div>
+          </PremiumCard>
+        </section>
+
+        {/* ===== Configuración ===== */}
+        <section className="mt-8">
+          <SectionHeader>Configuración</SectionHeader>
+          <PremiumCard className="mt-3 divide-y divide-olive/10">
+            <RowAction
+              icon={<Bell className="h-4 w-4" />}
+              label="Avisos de la comunidad"
+              description="Actualizaciones y recordatorios"
+            />
+            <RowAction
+              icon={<Settings className="h-4 w-4" />}
+              label="Mis preferencias"
+              description="Ajustes de experiencia"
+            />
+          </PremiumCard>
+
+          {/* Cerrar sesión — separado del grupo, patrón iOS premium */}
+          <button className="mx-auto mt-8 flex items-center gap-2 px-4 py-2 text-sm text-charcoal/55 transition hover:text-charcoal">
+            <LogOut className="h-4 w-4" />
+            Cerrar sesión
+          </button>
+        </section>
+      </div>
+
+      {/* ===== Tab bar ===== */}
+      <TabBar />
+    </div>
+  );
+}
+
+// ---- Local components ----
+function SectionHeader({ children }: { children: ReactNode }) {
+  return (
+    <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
+      {children}
+    </h2>
+  );
+}
+
+function PremiumCard({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`rounded-3xl bg-white shadow-[0_1px_2px_oklch(0.32_0.04_110/0.04),0_8px_24px_-16px_oklch(0.32_0.04_110/0.15)] ring-1 ring-olive/5 ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+function StatusPill({ children }: { children: ReactNode }) {
+  return (
+    <span className="inline-flex items-center rounded-full bg-gold px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white">
+      {children}
+    </span>
+  );
+}
+
+function MiniTag({ children, active = false }: { children: ReactNode; active?: boolean }) {
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] ring-1 transition ${
+        active
+          ? "bg-gold/15 text-olive ring-gold/30"
+          : "bg-transparent text-charcoal/70 ring-olive/15"
+      }`}
+    >
+      {children}
+    </span>
+  );
+}
+
+function Field({
+  label,
+  value,
+  editing,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  editing: boolean;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <div>
+      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-gold">
+        {label}
+      </p>
+      {editing ? (
+        <input
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="mt-1 w-full rounded-xl border border-olive/15 bg-ivory px-3 py-1.5 text-[14px] text-charcoal outline-none transition focus:border-gold/60"
+        />
+      ) : (
+        <p className="mt-1 text-[14px] text-charcoal">{value}</p>
+      )}
+    </div>
+  );
+}
+
+function RowAction({
+  icon,
+  label,
+  description,
+}: {
+  icon: ReactNode;
+  label: string;
+  description: string;
+}) {
+  return (
+    <button className="flex w-full items-center justify-between px-5 py-4 text-left transition hover:bg-ivory/60">
+      <div className="flex items-center gap-3">
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ivory text-olive">
+          {icon}
+        </span>
+        <div>
+          <p className="text-[14px] font-medium text-charcoal">{label}</p>
+          <p className="text-[12px] text-charcoal/55">{description}</p>
+        </div>
+      </div>
+      <ChevronRight className="h-4 w-4 text-charcoal/40" />
+    </button>
+  );
+}
+
+function TabBar() {
+  const tabs = [
+    { icon: Home, label: "Inicio" },
+    { icon: RouteIcon, label: "Ruta" },
+    { icon: CalendarHeart, label: "Eventos" },
+    { icon: User, label: "Perfil", active: true },
+  ];
+  return (
+    <nav className="fixed inset-x-0 bottom-0 border-t border-olive/10 bg-ivory/90 backdrop-blur">
+      <div className="mx-auto flex max-w-md items-center justify-around px-4 py-3">
+        {tabs.map((t) => (
+          <button
+            key={t.label}
+            className="flex flex-col items-center gap-1 text-[10px] font-medium uppercase tracking-[0.14em]"
+          >
+            <t.icon
+              className={`h-5 w-5 ${t.active ? "text-charcoal" : "text-charcoal/50"}`}
+              strokeWidth={1.5}
+            />
+            <span className={t.active ? "text-charcoal" : "text-charcoal/50"}>{t.label}</span>
+            {t.active && <span className="h-1 w-1 rounded-full bg-gold" />}
+          </button>
+        ))}
+      </div>
+    </nav>
+  );
+}
