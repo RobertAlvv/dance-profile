@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   Bell,
   ChevronDown,
@@ -14,6 +14,11 @@ import {
   Route as RouteIcon,
   CalendarHeart,
   User,
+  X,
+  Plus,
+  ShieldCheck,
+  Receipt,
+  Calendar,
 } from "lucide-react";
 
 // ---- Mock data (inline for self-containment) ----
