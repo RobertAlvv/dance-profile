@@ -71,6 +71,7 @@ function ProfileScreen() {
   const [editPersonal, setEditPersonal] = useState(false);
   const [editEmergency, setEditEmergency] = useState(false);
   const [emergencyOpen, setEmergencyOpen] = useState(false);
+  const [payOpen, setPayOpen] = useState(false);
 
   const disciplines = useMemo(
     () => Array.from(new Set(classes.map((c) => c.discipline))),
