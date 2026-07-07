@@ -302,9 +302,193 @@ function ProfileScreen() {
 
       {/* ===== Tab bar ===== */}
       <TabBar />
+
+      {/* ===== Modal de pago ===== */}
+      <PaymentSheet open={payOpen} onClose={() => setPayOpen(false)} />
     </div>
   );
 }
+
+// ---- Payment modal ----
+const paymentMethods = [
+  { id: "visa", brand: "Visa", last4: "4242", exp: "08/28", primary: true },
+  { id: "mc", brand: "Mastercard", last4: "1187", exp: "02/27", primary: false },
+];
+
+function PaymentSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [selected, setSelected] = useState(paymentMethods[0].id);
+
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
+      {/* Backdrop */}
+      <button
+        aria-label="Cerrar"
+        onClick={onClose}
+        className="absolute inset-0 bg-charcoal/40 backdrop-blur-sm animate-in fade-in"
+      />
+
+      {/* Sheet */}
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pay-title"
+        className="relative w-full max-w-md rounded-t-3xl bg-ivory shadow-[0_-20px_60px_-20px_oklch(0.32_0.04_110/0.35)] animate-in slide-in-from-bottom sm:rounded-3xl"
+      >
+        {/* Handle */}
+        <div className="flex justify-center pt-3 sm:hidden">
+          <span className="h-1.5 w-10 rounded-full bg-charcoal/15" />
+        </div>
+
+        {/* Header */}
+        <div className="flex items-start justify-between px-6 pt-5">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-gold">
+              Gestionar pago
+            </p>
+            <h3 id="pay-title" className="mt-1 font-serif text-2xl italic text-charcoal">
+              Próximo cargo
+            </h3>
+          </div>
+          <button
+            onClick={onClose}
+            className="rounded-full p-2 text-charcoal/60 transition hover:bg-charcoal/5 hover:text-charcoal"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {/* Detalle del próximo pago */}
+        <div className="mx-6 mt-5 rounded-2xl bg-white p-5 ring-1 ring-olive/10">
+          <div className="flex items-baseline justify-between">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-charcoal/50">
+              Total
+            </span>
+            <span className="font-serif text-3xl italic text-charcoal">
+              {membership.amount}
+            </span>
+          </div>
+          <div className="mt-4 space-y-3 border-t border-olive/10 pt-4 text-[13px]">
+            <DetailRow
+              icon={<Calendar className="h-4 w-4" />}
+              label="Fecha"
+              value={membership.nextPayment}
+            />
+            <DetailRow
+              icon={<Receipt className="h-4 w-4" />}
+              label="Concepto"
+              value={`Cuota mensual · Plan ${membership.plan}`}
+            />
+            <DetailRow
+              icon={<ShieldCheck className="h-4 w-4" />}
+              label="Renovación"
+              value="Automática · cancelable"
+            />
+          </div>
+        </div>
+
+        {/* Métodos de pago */}
+        <div className="px-6 pt-6">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
+              Método de pago
+            </span>
+            <button className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-olive transition hover:text-charcoal">
+              <Plus className="h-3.5 w-3.5" />
+              Añadir
+            </button>
+          </div>
+
+          <div className="mt-3 space-y-2">
+            {paymentMethods.map((m) => {
+              const active = selected === m.id;
+              return (
+                <button
+                  key={m.id}
+                  onClick={() => setSelected(m.id)}
+                  className={`flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left transition ${
+                    active
+                      ? "border-gold bg-gold/5 shadow-[0_4px_16px_-10px_oklch(0.68_0.11_82/0.5)]"
+                      : "border-olive/10 bg-white hover:border-olive/25"
+                  }`}
+                >
+                  <span className="flex h-10 w-14 items-center justify-center rounded-lg bg-charcoal text-[11px] font-bold tracking-wider text-white">
+                    {m.brand.slice(0, 4).toUpperCase()}
+                  </span>
+                  <div className="flex-1">
+                    <p className="text-[14px] font-medium text-charcoal">
+                      {m.brand} ···· {m.last4}
+                    </p>
+                    <p className="text-[12px] text-charcoal/55">
+                      Vence {m.exp}
+                      {m.primary && " · Predeterminada"}
+                    </p>
+                  </div>
+                  <span
+                    className={`flex h-5 w-5 items-center justify-center rounded-full border transition ${
+                      active ? "border-gold bg-gold text-white" : "border-charcoal/25"
+                    }`}
+                  >
+                    {active && <Check className="h-3 w-3" strokeWidth={3} />}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* CTAs */}
+        <div className="px-6 pb-8 pt-6">
+          <button
+            onClick={onClose}
+            className="group flex w-full items-center justify-center gap-2 rounded-2xl bg-gold px-4 py-3.5 text-sm font-semibold tracking-wide text-white shadow-[0_8px_24px_-12px_oklch(0.68_0.11_82/0.6)] transition hover:brightness-105 active:scale-[0.99]"
+          >
+            Confirmar pago de {membership.amount}
+            <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+          </button>
+          <div className="mt-3 flex items-center justify-center gap-2 text-[11px] text-charcoal/50">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            Pago cifrado · Stripe
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DetailRow({
+  icon,
+  label,
+  value,
+}: {
+  icon: ReactNode;
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <span className="flex items-center gap-2 text-charcoal/55">
+        {icon}
+        {label}
+      </span>
+      <span className="text-right text-charcoal">{value}</span>
+    </div>
+  );
+}
+
 
 // ---- Local components ----
 function SectionHeader({ children }: { children: ReactNode }) {
