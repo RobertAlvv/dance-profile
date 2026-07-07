@@ -132,14 +132,15 @@ function ProfileScreen() {
             </div>
 
             <div className="px-5 pb-5">
-              <Link
-                to="/perfil"
+              <button
+                type="button"
+                onClick={() => setPayOpen(true)}
                 className="group flex w-full items-center justify-center gap-2 rounded-2xl bg-gold px-4 py-3.5 text-sm font-semibold tracking-wide text-white shadow-[0_8px_24px_-12px_oklch(0.68_0.11_82/0.6)] transition hover:brightness-105 active:scale-[0.99]"
               >
                 <CreditCard className="h-4 w-4" />
                 {membership.hasPendingPayment ? "Pagar ahora" : "Gestionar pago"}
                 <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
-              </Link>
+              </button>
 
               <Link
                 to="/perfil"
